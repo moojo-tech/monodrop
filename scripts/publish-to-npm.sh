@@ -11,6 +11,8 @@ set -euo pipefail
 # 6. Add git tag 'published@x.y.z' and push
 
 PACKAGE_NAME="monodrop"
+# Passed explicitly because `yarn run` sets npm_config_registry to registry.yarnpkg.com, overriding .npmrc
+REGISTRY="https://registry.npmjs.org/"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
@@ -40,7 +42,7 @@ cp README.md "$PUBLISH_DIR/" 2>/dev/null || true
 cp LICENSE "$PUBLISH_DIR/" 2>/dev/null || true
 
 echo "==> Getting latest published version..."
-LATEST_VERSION=$(npm view "$PACKAGE_NAME" version 2>/dev/null || echo "0.0.0")
+LATEST_VERSION=$(npm view "$PACKAGE_NAME" version --registry="$REGISTRY" 2>/dev/null || echo "0.0.0")
 echo "    Latest published version: $LATEST_VERSION"
 
 echo "==> Setting version and bumping minor..."
@@ -51,7 +53,7 @@ NEW_VERSION="${NEW_VERSION#v}"  # Remove 'v' prefix if present
 echo "    New version: $NEW_VERSION"
 
 echo "==> Publishing to npm..."
-npm publish
+npm publish --registry="$REGISTRY"
 
 echo "==> Creating and pushing git tag..."
 cd "$PROJECT_ROOT"
