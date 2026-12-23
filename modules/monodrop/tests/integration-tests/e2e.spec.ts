@@ -2,6 +2,7 @@ import { afterAll, describe, it, expect } from 'vitest'
 import { folderify } from '../testing/folderify.js'
 import { MonodropTestkit, pj } from '../testing/monodrop-teskit.js'
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { x } from 'tinyexec'
 
@@ -25,11 +26,7 @@ interface TypecheckResult {
 }
 
 async function runTypecheck(projectRoot: string): Promise<TypecheckResult> {
-  const typeScriptCliPath = path.resolve(process.cwd(), 'node_modules', 'typescript', 'bin', 'tsc')
-  if (!fs.existsSync(typeScriptCliPath)) {
-    throw new Error(`TypeScript CLI not found at ${typeScriptCliPath}`)
-  }
-
+  const typeScriptCliPath = createRequire(import.meta.url).resolve('typescript/bin/tsc')
   const result = await x(process.execPath, [typeScriptCliPath, '--project', 'tsconfig.json', '--noEmit'], {
     nodeOptions: {
       cwd: projectRoot,
