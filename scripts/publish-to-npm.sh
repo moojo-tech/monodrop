@@ -4,7 +4,7 @@ set -euo pipefail
 # Publish monodrop to npm
 # Steps:
 # 1. Clean build
-# 2. Run tests
+# 2. Run tests (skipped by build-raptor if they already passed on this very code)
 # 3. Copy to a clean directory
 # 4. Get latest published version, set it, bump minor
 # 5. Run npm publish
@@ -13,6 +13,10 @@ set -euo pipefail
 PACKAGE_NAME="monodrop"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+MODULE_DIR="$PROJECT_ROOT/modules/monodrop"
+
+# When invoked via "yarn publish-to-npm", yarn points npm at registry.yarnpkg.com which cannot be published to.
+unset npm_config_registry
 
 cd "$PROJECT_ROOT"
 
@@ -22,20 +26,20 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
     exit 1
 fi
 
-echo "==> Clean build..."
-rm -rf dist
-npm run build
+echo "==> Installing dependencies..."
+yarn install --frozen-lockfile
 
-echo "==> Running tests..."
-npm test
+echo "==> Clean build + tests..."
+rm -rf "$MODULE_DIR/dist"
+yarn test
 
 echo "==> Creating clean publish directory..."
 PUBLISH_DIR=$(mktemp -d)
 trap 'rm -rf "$PUBLISH_DIR"' EXIT
 
 echo "==> Copying files to $PUBLISH_DIR..."
-cp -r dist "$PUBLISH_DIR/"
-cp package.json "$PUBLISH_DIR/"
+cp -r "$MODULE_DIR/dist" "$PUBLISH_DIR/"
+cp "$MODULE_DIR/package.json" "$PUBLISH_DIR/"
 cp README.md "$PUBLISH_DIR/" 2>/dev/null || true
 cp LICENSE "$PUBLISH_DIR/" 2>/dev/null || true
 

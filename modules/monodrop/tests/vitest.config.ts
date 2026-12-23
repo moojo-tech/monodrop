@@ -5,7 +5,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     maxWorkers: 2,
-    include: ['tests/**/*.test.ts'],
+    include: ['**/*.spec.{ts,js}'],
     reporters: [['default', { summary: false }]],
     coverage: {
       provider: 'v8',

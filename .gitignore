@@ -31,3 +31,9 @@ npm-debug.log*
 *.temp
 
 logs/
+
+# build-raptor
+.build-raptor
+.out
+jest-output.json
+modules/*/pack/

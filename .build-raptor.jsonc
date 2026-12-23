@@ -1,0 +1,5 @@
+{
+  // Bump this when changing something that affects build/test results but is not tracked by build-raptor's cache:
+  // tsconfig-base.json, tools/test-runners/*
+  "fingerprintSeed": "monodrop-1"
+}

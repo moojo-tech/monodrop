@@ -1,6 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import { execSync, spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
 import { createTempDir } from './monodrop-teskit.js'
 import getPort from 'get-port'
 import path from 'node:path'
@@ -32,11 +33,15 @@ interface RunConsumerOptions {
 
 // Both yarn v1 (`yarn`) and yarn berry (`@yarnpkg/cli-dist`) register the same binary
 // names (`yarn`, `yarnpkg`), so npx can't distinguish them when both are installed.
-// We resolve the exact bin paths instead.
-const yarnV1Bin = path.resolve(import.meta.dirname, '../../node_modules/yarn/bin/yarn.js')
-const yarnBerryBin = path.resolve(import.meta.dirname, '../../node_modules/@yarnpkg/cli-dist/bin/yarn.js')
-const bunBin = path.resolve(import.meta.dirname, '../../node_modules/.bin/bun')
-const verdaccioBin = path.resolve(import.meta.dirname, '../../node_modules/verdaccio/bin/verdaccio')
+// We resolve the exact bin paths instead. This goes through node's module resolution (rather than a hard-coded
+// node_modules path) because the package manager may hoist these packages to the root of the monorepo.
+const require = createRequire(import.meta.url)
+const yarnV1Bin = require.resolve('yarn/bin/yarn.js')
+const yarnBerryBin = require.resolve('@yarnpkg/cli-dist/bin/yarn.js')
+const bunBin = require.resolve('bun/bin/bun.exe') // named bun.exe on all platforms
+// The "exports" of these two do not expose their bin files, so we locate the bins relative to their package.json
+const pnpmBin = path.resolve(path.dirname(require.resolve('pnpm')), 'bin/pnpm.mjs') // pnpm's "." is its package.json
+const verdaccioBin = path.resolve(path.dirname(require.resolve('verdaccio/package.json')), 'bin/verdaccio')
 
 export class VerdaccioTestkit {
   private server: VerdaccioServer | undefined = undefined
@@ -106,7 +111,7 @@ export class VerdaccioTestkit {
       fs.copyFileSync(this.get().npmrcPath, path.join(dir, '.npmrc'))
       const storeDir = this.dispenser.create()
       const cacheDir = this.dispenser.create()
-      mySpawn('pnpm', ['add', packageName, '--store-dir', storeDir, '--cache-dir', cacheDir], noProxyEnv())
+      mySpawn('node', [pnpmBin, 'add', packageName, '--store-dir', storeDir, '--cache-dir', cacheDir], noProxyEnv())
       return
     }
     if (man === 'bun') {

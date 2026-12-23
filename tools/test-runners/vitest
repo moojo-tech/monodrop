@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# build-raptor custom test command. Runs the compiled specs of a single module with vitest.
+# Args: $1 - absolute path of the module's directory (the others, package name and rerun file, are not used).
+#
+# NOTE: this file is not an input of the test tasks. If you change it in a way that can affect the outcome of tests,
+# bump fingerprintSeed in .build-raptor.jsonc.
+set -euo pipefail
+
+cd "$1"
+exec node_modules/.bin/vitest run --config dist/tests/vitest.config.js --dir dist/tests
