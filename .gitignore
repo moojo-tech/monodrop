@@ -37,3 +37,4 @@ logs/
 .out
 jest-output.json
 modules/*/pack/
+modules/*/tsconfig.json

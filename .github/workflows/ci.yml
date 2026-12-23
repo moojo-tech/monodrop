@@ -27,15 +27,20 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      # Must come first: it generates the tsconfig.json files, which the linter and the type checker need
+      - name: Build
+        run: yarn build
+        env:
+          # build-raptor refuses to run in a GitHub workflow if this variable is not set
+          GITHUB_TOKEN: ${{ github.token }}
+
       - name: Run linter
         run: yarn lint
 
       - name: Type check
         run: yarn typecheck
 
-      # Builds the code and then runs the tests
-      - name: Build and test
+      - name: Run tests
         run: yarn test
         env:
-          # build-raptor refuses to run in a GitHub workflow if this variable is not set
           GITHUB_TOKEN: ${{ github.token }}
