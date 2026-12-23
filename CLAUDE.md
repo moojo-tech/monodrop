@@ -50,8 +50,6 @@ Tests use helper utilities:
 - `folderify(recipe)`: Creates temp directory structure from object DSL
 - `unfolderify(dir)`: Reads directory back to recipe for assertions
 
-Coverage thresholds: 90% lines/functions/statements, 85% branches.
-
 ## TypeScript Configuration
 
 Strict mode with additional checks: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`.

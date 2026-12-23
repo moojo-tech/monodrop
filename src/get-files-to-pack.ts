@@ -16,7 +16,7 @@ export async function getFilesToPack(npmClient: NpmClient, packageDir: AbsoluteP
   const packRes = await npmClient.pack(packageDir, { ignoreScripts: false })
 
   const d = dispenser.create()
-  await Tar.extract({ file: packRes.tarballPath, gzip: true, cwd: d })
+  await Tar.extract({ file: packRes.tarballPath, cwd: d })
 
   const files = packRes.files.map((f) => f.path)
   return { files, dir: AbsolutePath(path.join(d, 'package')) }

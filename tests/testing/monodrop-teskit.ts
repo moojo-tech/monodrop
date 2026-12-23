@@ -34,7 +34,7 @@ export class MonodropTestkit {
       throw new Error(`tarballPath is falsy`)
     }
     const tempDir = this.tempDirDispenser.create()
-    tar.extract({ file: tarballPath, cwd: tempDir, sync: true })
+    tar.extractSync({ file: tarballPath, cwd: tempDir })
     return path.join(tempDir, 'package')
   }
 

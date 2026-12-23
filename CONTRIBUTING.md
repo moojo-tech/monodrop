@@ -32,7 +32,7 @@ There are many ways to contribute to Monodrop:
 
 ### Prerequisites
 
-- Node.js >= 20.0.0
+- Node.js >= 22.0.0
 - npm (comes with Node.js)
 - Git
 
