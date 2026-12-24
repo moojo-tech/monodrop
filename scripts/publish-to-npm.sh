@@ -1,26 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Publish monodrop to npm
+# Publish monodrop to npm, using monodrop itself (the freshly built code, not a previously published version)
 # Steps:
 # 1. Clean build
 # 2. Run tests (skipped by build-raptor if they already passed on this very code)
-# 3. Copy to a clean directory
-# 4. Get latest published version, set it, bump minor
-# 5. Run npm publish
-# 6. Add git tag 'published@x.y.z' and push
+# 3. Run "monodrop publish": bumps the minor of the latest published version, and publishes
+# 4. Add git tag 'monodrop@x.y.z' and push
 
-PACKAGE_NAME="monodrop"
-# Passed explicitly because `yarn run` sets npm_config_registry to registry.yarnpkg.com, overriding .npmrc
-REGISTRY="https://registry.npmjs.org/"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-MODULE_DIR="$PROJECT_ROOT/modules/monodrop"
+cd "$(dirname "$0")/.."
 
-# When invoked via "yarn publish-to-npm", yarn points npm at registry.yarnpkg.com which cannot be published to.
-unset npm_config_registry
-
-cd "$PROJECT_ROOT"
+# When invoked via "yarn publish-to-npm", yarn points npm at registry.yarnpkg.com which cannot be published to. Setting
+# this variable (rather than unsetting it) also takes precedence over any registry defined in .npmrc.
+export npm_config_registry="https://registry.npmjs.org/"
 
 echo "==> Checking for uncommitted changes..."
 if ! git diff --quiet || ! git diff --cached --quiet; then
@@ -32,39 +24,17 @@ echo "==> Installing dependencies..."
 yarn install --frozen-lockfile
 
 echo "==> Clean build + tests..."
-rm -rf "$MODULE_DIR/dist"
+rm -rf modules/monodrop/dist
 yarn test
 
-echo "==> Creating clean publish directory..."
-PUBLISH_DIR=$(mktemp -d)
-trap 'rm -rf "$PUBLISH_DIR"' EXIT
-
-echo "==> Copying files to $PUBLISH_DIR..."
-cp -r "$MODULE_DIR/dist" "$PUBLISH_DIR/"
-cp "$MODULE_DIR/package.json" "$PUBLISH_DIR/"
-cp README.md "$PUBLISH_DIR/" 2>/dev/null || true
-cp LICENSE "$PUBLISH_DIR/" 2>/dev/null || true
-
-echo "==> Getting latest published version..."
-LATEST_VERSION=$(npm view "$PACKAGE_NAME" version --registry="$REGISTRY" 2>/dev/null || echo "0.0.0")
-echo "    Latest published version: $LATEST_VERSION"
-
-echo "==> Setting version and bumping minor..."
-cd "$PUBLISH_DIR"
-npm pkg set version="$LATEST_VERSION"
-NEW_VERSION=$(npm version minor --no-git-tag-version)
-NEW_VERSION="${NEW_VERSION#v}"  # Remove 'v' prefix if present
-echo "    New version: $NEW_VERSION"
-
-echo "==> Publishing to npm..."
-npm publish --registry="$REGISTRY"
+echo "==> Publishing to npm (via monodrop)..."
+# The report contains <name>@<version>, which is used as the tag. The report file is git-ignored.
+node modules/monodrop/dist/src/main.js publish modules/monodrop --bump minor --report published-version.tmp
+TAG=$(cat published-version.tmp)
+rm published-version.tmp
 
 echo "==> Creating and pushing git tag..."
-cd "$PROJECT_ROOT"
-TAG_NAME="published@$NEW_VERSION"
-git tag "$TAG_NAME"
+git tag "$TAG"
 git push --tags
 
-echo ""
-echo "==> Successfully published $PACKAGE_NAME@$NEW_VERSION"
-echo "==> Tag '$TAG_NAME' pushed to origin"
+echo "==> Successfully published. Tag '$TAG' pushed to origin"
