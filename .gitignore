@@ -38,3 +38,7 @@ logs/
 jest-output.json
 modules/*/pack/
 modules/*/tsconfig.json
+
+# Copied from the root by scripts/publish-to-npm.sh, for the duration of the publishing
+modules/*/README.md
+modules/*/LICENSE
