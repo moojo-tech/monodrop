@@ -33,10 +33,7 @@ rm -rf "$MODULE_DIR/dist"
 yarn test
 
 REPORT_DIR=$(mktemp -d)
-trap 'rm -rf "$REPORT_DIR" "$MODULE_DIR/README.md" "$MODULE_DIR/LICENSE"' EXIT
-
-# npm only picks these files up from the package's own directory. The copies are git-ignored, and removed on exit.
-cp README.md LICENSE "$MODULE_DIR/"
+trap 'rm -rf "$REPORT_DIR"' EXIT
 
 echo "==> Publishing to npm (via monodrop)..."
 node "$MODULE_DIR/dist/src/main.js" publish "$MODULE_DIR" --bump minor --report "$REPORT_DIR/report"
