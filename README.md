@@ -36,7 +36,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution guidelines.
 ## Publishing
 
 Maintainers publish a new minor version by running `yarn publish-to-npm`. It uses the freshly built monodrop to publish
-monodrop itself, and then pushes a `published@x.y.z` git tag.
+monodrop itself, and then pushes a `monodrop@x.y.z` git tag.
 
 ## License
 

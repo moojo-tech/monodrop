@@ -6,7 +6,7 @@ set -euo pipefail
 # 1. Clean build
 # 2. Run tests (skipped by build-raptor if they already passed on this very code)
 # 3. Run "monodrop publish": bumps the minor of the latest published version, and publishes
-# 4. Add git tag 'published@x.y.z' and push
+# 4. Add git tag 'monodrop@x.y.z' and push
 
 cd "$(dirname "$0")/.."
 
@@ -28,9 +28,9 @@ rm -rf modules/monodrop/dist
 yarn test
 
 echo "==> Publishing to npm (via monodrop)..."
-# --max makes the report contain just the version, without the package name. The report file is git-ignored.
-node modules/monodrop/dist/src/main.js publish modules/monodrop --bump minor --max --report published-version.tmp
-TAG="published@$(cat published-version.tmp)"
+# The report contains <name>@<version>, which is used as the tag. The report file is git-ignored.
+node modules/monodrop/dist/src/main.js publish modules/monodrop --bump minor --report published-version.tmp
+TAG=$(cat published-version.tmp)
 rm published-version.tmp
 
 echo "==> Creating and pushing git tag..."
